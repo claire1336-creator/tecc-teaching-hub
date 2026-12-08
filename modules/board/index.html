@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>關卡 4｜課程留言板</title>
+  <style>
+    :root {
+      --bg: #F1F5F9;
+      --surface: #FFFFFF;
+      --navy: #0F172A;
+      --navy-soft: #1E293B;
+      --ink: #0F172A;
+      --soft: #475569;
+      --mute: #64748B;
+      --rule: #E2E8F0;
+      --subtle: #F8FAFC;
+      --accent: #EA580C;
+      --accent-hover: #C2410C;
+      --accent-soft: #FFF7ED;
+      --ok: #15803D;
+      --okbg: #F0FDF4;
+      --no: #B91C1C;
+      --nobg: #FEF2F2;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: radial-gradient(circle at top right, #FFF7ED 0%, var(--bg) 42%, #E2E8F0 100%);
+      color: var(--ink);
+      line-height: 1.6;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Heiti TC", "Microsoft JhengHei", sans-serif;
+      min-height: 100vh;
+    }
+    .wrap { max-width: 780px; margin: 0 auto; }
+
+    .warn-stack { display: grid; gap: 8px; margin-bottom: 14px; }
+    .warn {
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      border-left: 4px solid #DC2626;
+      color: #991B1B;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .warn.privacy {
+      background: #FFFBEB;
+      border-color: #FDE68A;
+      border-left-color: #D97706;
+      color: #92400E;
+    }
+
+    .hero {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      background: var(--navy);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 16px;
+    }
+    .hero-img {
+      display: block;
+      width: 100%;
+      height: 185px;
+      object-fit: cover;
+      opacity: 0.86;
+      transition: transform 0.5s ease;
+    }
+    .hero:hover .hero-img { transform: scale(1.03); }
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(15,23,42,0.18) 0%, rgba(15,23,42,0.88) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 18px 20px;
+    }
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+      background: rgba(234, 88, 12, 0.92);
+      color: #FFFFFF;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+    }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #E2E8F0;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94A3B8;
+    }
+    .dot.on {
+      background: #22C55E;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.25);
+    }
+    h1 {
+      font-size: 1.45rem;
+      margin: 4px 0 2px;
+      letter-spacing: 0.01em;
+    }
+    .hero-sub {
+      margin: 0;
+      font-size: 0.9rem;
+      color: #CBD5E1;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow 0.2s ease, transform 0.2s ease;
+    }
+    .card:hover { box-shadow: var(--shadow-md); }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .card-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      margin: 0;
+      color: var(--navy);
+    }
+
+    .setup-steps {
+      display: grid;
+      gap: 10px;
+      margin: 12px 0;
+      padding: 0;
+      list-style: none;
+    }
+    .setup-steps li {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      background: var(--subtle);
+      border: 1px solid var(--rule);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.94rem;
+    }
+    .step-num {
+      flex: 0 0 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+    .prompt-box {
+      background: var(--accent-soft);
+      border: 1px dashed var(--accent);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      color: #9A3412;
+      margin-top: 12px;
+    }
+    code {
+      background: #E2E8F0;
+      border-radius: 6px;
+      padding: 1px 6px;
+      font-size: 0.88em;
+      color: var(--navy);
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--soft);
+      margin: 10px 0 6px;
+    }
+    input, textarea {
+      width: 100%;
+      font-size: 1rem;
+      padding: 11px 14px;
+      border: 1.5px solid var(--rule);
+      border-radius: 12px;
+      font-family: inherit;
+      background: var(--subtle);
+      color: var(--ink);
+      transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #FFFFFF;
+      box-shadow: 0 0 0 4px rgba(234, 88, 12, 0.12);
+    }
+    textarea { min-height: 104px; resize: vertical; }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0 4px;
+    }
+    .chip {
+      min-height: 44px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--rule);
+      background: var(--subtle);
+      color: var(--soft);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateY(-1px);
+    }
+    .chip:active { transform: scale(0.97); }
+
+    .meter-wrap {
+      height: 5px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.2s ease, background 0.2s ease;
+    }
+    .meter-fill.warn-fill { background: #DC2626; }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 12px;
+    }
+    button {
+      min-height: 44px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--rule);
+      background: #FFFFFF;
+      color: var(--ink);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+    button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
+      border-color: #CBD5E1;
+    }
+    button:active:not(:disabled) { transform: scale(0.98); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+      color: #FFFFFF;
+      border: none;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.28);
+    }
+    .primary:hover:not(:disabled) {
+      box-shadow: 0 6px 16px rgba(234, 88, 12, 0.36);
+    }
+    .count {
+      color: var(--mute);
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-left: auto;
+    }
+    .status {
+      font-size: 0.9rem;
+      color: var(--ok);
+      font-weight: 600;
+      min-height: 1.4em;
+      margin-top: 8px;
+    }
+    .err {
+      background: var(--nobg);
+      border: 1px solid #FECACA;
+      border-left: 4px solid var(--no);
+      color: var(--no);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .msg-list { display: grid; gap: 10px; }
+    .msg {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--subtle);
+      border: 1px solid var(--rule);
+      animation: fadeSlide 0.28s ease both;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .avatar {
+      flex: 0 0 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--navy), #334155);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .msg-content { flex: 1; min-width: 0; }
+    .msg-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+    .who { font-weight: 700; color: var(--navy); }
+    .when { color: var(--mute); font-size: 0.8rem; }
+    .body {
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin-top: 4px;
+      color: var(--ink);
+      font-size: 0.96rem;
+    }
+    .empty-box {
+      text-align: center;
+      color: var(--mute);
+      padding: 20px 10px;
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 480px) {
+      body { padding: 12px; }
+      .hero-img { height: 155px; }
+      .hero-overlay { padding: 14px 16px; }
+      h1 { font-size: 1.28rem; }
+      .card { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="warn-stack">
+      <div class="warn">訓練用途：本工具依據消防署 NFA TECC 公版架構與 2025 指引重點整理，僅供救護教學練習，實際臨床處置請依地方救護作業程序（protocol）與醫療指揮。</div>
+      <div class="warn privacy">留言板請勿輸入個資、病人資料或真實出勤紀錄。留言送出後所有看得到這個網站的人都看得到。</div>
+    </div>
+
+    <header class="hero">
+      <img class="hero-img" src="hero.png" alt="課程留言板與交流插圖" onerror="this.style.display='none'" />
+      <div class="hero-overlay">
+        <div class="hero-top">
+          <span class="tag">關卡 4 · modules/board/</span>
+          <span class="live-pill" id="livePill"><span class="dot" id="liveDot"></span><span id="liveText">尚未連線</span></span>
+        </div>
+        <h1>課程留言板</h1>
+        <p class="hero-sub">分享救護教學回饋、網站改善建議與實作心得</p>
+      </div>
+    </header>
+
+    <div id="setup" class="card setup" hidden>
+      <div class="card-head">
+        <h2 class="card-title">還沒接上 Supabase，照下面三步做：</h2>
+      </div>
+      <ol class="setup-steps">
+        <li><span class="step-num">1</span><div>登入 <code>supabase.com</code>，建一個免費專案。</div></li>
+        <li><span class="step-num">2</span><div>打開這個資料夾裡的 <code>setup.sql</code>，全選複製，貼到 Supabase 的 <strong>SQL Editor</strong> 按 <strong>Run</strong>。</div></li>
+        <li><span class="step-num">3</span><div>把 Project URL 和 publishable key 貼進 <code>config.js</code> 的兩個引號裡，存檔後重新整理這一頁。</div></li>
+      </ol>
+      <div class="prompt-box">
+        也可以直接請 agy：「把 Project URL：（貼上）和 publishable key：（貼上）填進 modules/board/config.js，只改這個檔。」
+      </div>
+    </div>
+
+    <div id="board" hidden>
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">寫下你的留言</h2>
+        </div>
+        <label for="author">暱稱（可留空，最多 20 字）</label>
+        <input id="author" maxlength="20" autocomplete="off" placeholder="例如：北市 EMTP 教官" />
+        <label for="body">留言（最多 300 字）</label>
+        <div class="chips" aria-label="快速主題標籤">
+          <button type="button" class="chip" data-tag="【教學回饋】">＋ 教學回饋</button>
+          <button type="button" class="chip" data-tag="【介面建議】">＋ 介面建議</button>
+          <button type="button" class="chip" data-tag="【實作心得】">＋ 實作心得</button>
+        </div>
+        <textarea id="body" maxlength="300" placeholder="輸入給同學或講師的建議（請勿含個資）"></textarea>
+        <div class="meter-wrap"><div class="meter-fill" id="meter"></div></div>
+        <div class="row">
+          <button id="send" class="primary">送出留言</button>
+          <button id="reload">重新整理</button>
+          <span class="count" id="count">0 / 300</span>
+        </div>
+        <div class="status" id="status"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">最新留言</h2>
+          <span class="count" id="totalCount"></span>
+        </div>
+        <div class="msg-list" id="list"></div>
+      </div>
+    </div>
+
+    <div id="error" class="err" hidden></div>
+  </div>
+
+  <script src="config.js"></script>
+  <!-- supabase-js 從 CDN 載入，所以留言板需要網路。 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    (function () {
+      var cfg = window.BOARD_CONFIG || {};
+      var url = (cfg.url || '').trim(), key = (cfg.key || '').trim();
+      var $ = function (id) { return document.getElementById(id); };
+
+      function fail(msg) { $('error').hidden = false; $('error').textContent = msg; }
+
+      function isSecretKey(k) {
+        if (/^sb_secret_/.test(k)) return true;
+        var parts = k.split('.');
+        if (parts.length === 3) {
+          try {
+            var payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
+            return payload.role === 'service_role';
+          } catch (e) { return false; }
+        }
+        return false;
+      }
+
+      if (!url || !key) { $('setup').hidden = false; return; }
+      if (isSecretKey(key)) {
+        fail('config.js 裡放的是 secret key（或 service_role key），這把鑰匙可以繞過所有權限，絕對不能放進網頁。請立刻換成 publishable key，並到 Supabase 後台把這把 secret key 作廢重發。');
+        return;
+      }
+      if (!window.supabase || !window.supabase.createClient) {
+        fail('載不到 supabase-js。留言板需要網路，請確認已連上網路（手機熱點也可以）後重新整理。');
+        return;
+      }
+
+      var db = window.supabase.createClient(url, key);
+      $('board').hidden = false;
+      $('liveDot').className = 'dot on';
+      $('liveText').textContent = '已連線 · 自動更新';
+
+      function updateCounter() {
+        var len = $('body').value.length;
+        $('count').textContent = len + ' / 300';
+        var pct = Math.min(100, Math.round((len / 300) * 100));
+        $('meter').style.width = pct + '%';
+        $('meter').className = len >= 270 ? 'meter-fill warn-fill' : 'meter-fill';
+      }
+
+      Array.prototype.forEach.call(document.querySelectorAll('.chip'), function (chip) {
+        chip.addEventListener('click', function () {
+          var tag = chip.getAttribute('data-tag');
+          var cur = $('body').value;
+          if (cur.indexOf(tag) === -1) {
+            $('body').value = (tag + ' ' + cur).slice(0, 300);
+            updateCounter();
+          }
+          $('body').focus();
+        });
+      });
+
+      function render(rows) {
+        var list = $('list');
+        list.innerHTML = '';
+        $('totalCount').textContent = rows.length ? ('共 ' + rows.length + ' 則') : '';
+        if (!rows.length) {
+          var empty = document.createElement('div');
+          empty.className = 'empty-box';
+          empty.textContent = '還沒有留言，留下第一句吧。';
+          list.appendChild(empty);
+          return;
+        }
+        rows.forEach(function (r) {
+          var name = r.author || '匿名';
+          var item = document.createElement('div'); item.className = 'msg';
+          var avatar = document.createElement('div'); avatar.className = 'avatar';
+          avatar.textContent = name.charAt(0).toUpperCase();
+          var content = document.createElement('div'); content.className = 'msg-content';
+          var meta = document.createElement('div'); meta.className = 'msg-meta';
+          var who = document.createElement('span'); who.className = 'who'; who.textContent = name;
+          var when = document.createElement('span'); when.className = 'when';
+          when.textContent = new Date(r.created_at).toLocaleString('zh-TW', { hour12: false });
+          var body = document.createElement('div'); body.className = 'body'; body.textContent = r.body;
+          meta.appendChild(who); meta.appendChild(when);
+          content.appendChild(meta); content.appendChild(body);
+          item.appendChild(avatar); item.appendChild(content);
+          list.appendChild(item);
+        });
+      }
+
+      function load() {
+        return db.from('messages').select('id, created_at, author, body')
+          .order('created_at', { ascending: false }).limit(50)
+          .then(function (res) {
+            if (res.error) { fail('讀取失敗：' + res.error.message + '（常見原因：setup.sql 還沒跑、URL 或 key 貼錯、沒有網路）'); return; }
+            $('error').hidden = true;
+            render(res.data || []);
+          }).catch(function () { fail('讀取失敗：連不上 Supabase，請確認網路後按「重新整理」。'); });
+      }
+
+      $('body').addEventListener('input', updateCounter);
+      $('reload').onclick = load;
+      $('send').onclick = function () {
+        var author = $('author').value.trim().slice(0, 20);
+        var body = $('body').value.trim();
+        if (!body) { $('status').textContent = '請先寫一句留言。'; return; }
+        if (body.length > 300) { $('status').textContent = '留言最多 300 字。'; return; }
+        $('send').disabled = true; $('status').textContent = '送出中...';
+        db.from('messages').insert({ author: author || null, body: body }).then(function (res) {
+          $('send').disabled = false;
+          if (res.error) { $('status').textContent = '送出失敗：' + res.error.message + '（常見原因：setup.sql 還沒跑、key 貼錯、沒有網路）'; return; }
+          $('body').value = ''; updateCounter(); $('status').textContent = '已送出。';
+          load();
+        }).catch(function () {
+          $('send').disabled = false;
+          $('status').textContent = '送出失敗：連不上 Supabase，請確認網路後再試一次。';
+        });
+      };
+
+      load();
+      setInterval(load, 20000);
+    })();
+  </script>
+</body>
+</html>
