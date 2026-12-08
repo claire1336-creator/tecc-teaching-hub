@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pane 2｜高危創傷情境模擬站</title>
+  <style>
+    :root {
+      --navy: #0F172A;
+      --navy-2: #1E293B;
+      --navy-soft: #334155;
+      --accent: #EA580C;
+      --accent-dark: #C2410C;
+      --accent-soft: #FFF7ED;
+      --accent-border: #FDBA74;
+      --bg: #F1F5F9;
+      --card: #FFFFFF;
+      --ink: #0F172A;
+      --soft: #475569;
+      --mute: #64748B;
+      --rule: #E2E8F0;
+      --ok: #15803D;
+      --ok-bg: #F0FDF4;
+      --ok-border: #86EFAC;
+      --no: #B91C1C;
+      --no-bg: #FEF2F2;
+      --no-border: #FCA5A5;
+      --radius: 16px;
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.09);
+      --shadow-lg: 0 14px 32px rgba(15, 23, 42, 0.14);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Heiti TC", "Microsoft JhengHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      padding: 14px;
+    }
+
+    .wrap {
+      max-width: 860px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    /* Training disclaimer - fixed at top */
+    .warn {
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      border-left: 4px solid var(--no);
+      color: #991B1B;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Hero banner card */
+    .hero {
+      position: relative;
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 60%, #1E293B 100%);
+      color: #FFFFFF;
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .hero-media {
+      position: relative;
+      width: 100%;
+      height: 190px;
+      background: linear-gradient(135deg, #0F172A 0%, #1E293B 50%, #7C2D12 100%);
+      overflow: hidden;
+    }
+
+    .hero-media img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+
+    .hero-media::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.15) 0%, rgba(15, 23, 42, 0.88) 100%);
+      pointer-events: none;
+    }
+
+    .hero-body {
+      position: relative;
+      padding: 16px 18px 18px;
+      margin-top: -54px;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #FFEDD5;
+      background: rgba(234, 88, 12, 0.25);
+      border: 1px solid rgba(253, 186, 116, 0.45);
+      padding: 4px 10px;
+      border-radius: 999px;
+      backdrop-filter: blur(4px);
+    }
+
+    .hero-stat {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #E2E8F0;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .hero-stat-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
+    }
+
+    .hero-stat.all-done .hero-stat-dot {
+      background: #22C55E;
+    }
+
+    .hero h1 {
+      font-size: 1.45rem;
+      line-height: 1.3;
+      margin: 2px 0 0;
+      color: #FFFFFF;
+      letter-spacing: -0.01em;
+    }
+
+    .hero-sub {
+      margin: 0;
+      font-size: 0.9rem;
+      color: #CBD5E1;
+    }
+
+    .sample {
+      background: var(--accent-soft);
+      border: 1px dashed var(--accent);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      margin-bottom: 16px;
+      color: var(--navy);
+    }
+
+    /* Section label */
+    .sec-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--mute);
+      margin: 0 0 8px 2px;
+    }
+
+    /* Scenario picker cards */
+    .picker {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 680px) {
+      .picker {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.18s var(--ease), box-shadow 0.18s var(--ease),
+                  border-color 0.18s var(--ease), background-color 0.18s var(--ease),
+                  color 0.18s var(--ease);
+    }
+
+    button:focus-visible {
+      outline: 3px solid rgba(234, 88, 12, 0.45);
+      outline-offset: 2px;
+    }
+
+    .pick-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      width: 100%;
+      min-height: 54px;
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      border: 1.5px solid var(--rule);
+      background: var(--card);
+      color: var(--ink);
+      text-align: left;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .pick-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-border);
+      box-shadow: var(--shadow-md);
+    }
+
+    .pick-btn:active {
+      transform: translateY(0);
+    }
+
+    .pick-btn.on {
+      border-color: var(--accent);
+      background: linear-gradient(180deg, #FFFFFF 0%, var(--accent-soft) 100%);
+      box-shadow: 0 6px 18px rgba(234, 88, 12, 0.16);
+    }
+
+    .pick-btn.done {
+      border-color: #BBF7D0;
+    }
+
+    .pick-btn.done.on {
+      border-color: var(--accent);
+    }
+
+    .pick-head {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .pick-id {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 0.03em;
+    }
+
+    .pick-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #F1F5F9;
+      color: var(--mute);
+      white-space: nowrap;
+    }
+
+    .pick-btn.done .pick-check {
+      background: var(--ok-bg);
+      color: var(--ok);
+      border: 1px solid var(--ok-border);
+    }
+
+    .pick-btn.on:not(.done) .pick-check {
+      background: var(--navy);
+      color: #FFFFFF;
+    }
+
+    .pick-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--ink);
+      word-break: break-word;
+    }
+
+    /* Progress bar card */
+    .progress-card {
+      background: var(--card);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .progress-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--navy-soft);
+    }
+
+    .progress-meta .accent-txt {
+      color: var(--accent);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent) 0%, #FB923C 100%);
+      border-radius: 999px;
+      transition: width 0.45s var(--ease);
+    }
+
+    .progress-fill.complete {
+      background: linear-gradient(90deg, #16A34A 0%, #22C55E 100%);
+    }
+
+    /* Main content cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .card-setting {
+      border-left: 5px solid var(--navy);
+      background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+    }
+
+    .card-decision {
+      border-top: 4px solid var(--accent);
+    }
+
+    .step-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .card-setting .step-tag {
+      color: var(--navy);
+      background: #E2E8F0;
+      border-color: #CBD5E1;
+    }
+
+    .setting {
+      color: var(--soft);
+      font-size: 0.96rem;
+      word-break: break-word;
+    }
+
+    .q {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--ink);
+      margin: 2px 0 14px;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+
+    /* Option cards with letter badges */
+    .opts {
+      display: grid;
+      gap: 10px;
+    }
+
+    .opt-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      width: 100%;
+      min-height: 54px;
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      border: 1.5px solid var(--rule);
+      background: var(--card);
+      color: var(--ink);
+      text-align: left;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      background: #FFFDFB;
+      box-shadow: var(--shadow-md);
+    }
+
+    .opt-btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .opt-btn:disabled {
+      cursor: default;
+    }
+
+    .opt-badge {
+      flex: 0 0 34px;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.92rem;
+      background: var(--navy);
+      color: #FFFFFF;
+      margin-top: 1px;
+      transition: background-color 0.18s var(--ease), color 0.18s var(--ease);
+    }
+
+    .opt-btn:hover:not(:disabled) .opt-badge {
+      background: var(--accent);
+    }
+
+    .opt-text {
+      flex: 1 1 auto;
+      min-width: 0;
+      word-break: break-word;
+    }
+
+    .opt-btn.pick-ok {
+      border-color: var(--ok);
+      background: var(--ok-bg);
+      box-shadow: 0 4px 14px rgba(21, 128, 61, 0.14);
+    }
+
+    .opt-btn.pick-ok .opt-badge {
+      background: var(--ok);
+      color: #FFFFFF;
+    }
+
+    .opt-btn.pick-no {
+      border-color: var(--no);
+      background: var(--no-bg);
+      box-shadow: 0 4px 14px rgba(185, 28, 28, 0.12);
+    }
+
+    .opt-btn.pick-no .opt-badge {
+      background: var(--no);
+      color: #FFFFFF;
+    }
+
+    .opt-btn.hint-ok {
+      border-color: var(--ok-border);
+      background: #F7FEE7;
+    }
+
+    .opt-btn.hint-ok .opt-badge {
+      background: var(--ok);
+    }
+
+    .opt-btn.dimmed {
+      opacity: 0.62;
+    }
+
+    /* Feedback fade-in animation */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .fb-wrap {
+      margin-top: 14px;
+      display: grid;
+      gap: 10px;
+      animation: fadeSlideUp 0.32s var(--ease) both;
+    }
+
+    .fb {
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 0.94rem;
+      line-height: 1.6;
+      word-break: break-word;
+    }
+
+    .fb.ok {
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      border-left: 4px solid var(--ok);
+      color: #14532D;
+    }
+
+    .fb.no {
+      background: var(--no-bg);
+      border: 1px solid var(--no-border);
+      border-left: 4px solid var(--no);
+      color: #7F1D1D;
+    }
+
+    .fb b {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.95rem;
+    }
+
+    /* Action buttons */
+    .nav {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .action-btn {
+      min-height: 44px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      border: 1.5px solid var(--rule);
+      background: var(--card);
+      color: var(--navy);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .action-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--navy-soft);
+      box-shadow: var(--shadow-md);
+    }
+
+    .action-btn:active {
+      transform: translateY(0);
+    }
+
+    .action-btn.primary {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+      box-shadow: 0 6px 16px rgba(234, 88, 12, 0.28);
+    }
+
+    .action-btn.primary:hover {
+      background: var(--accent-dark);
+      border-color: var(--accent-dark);
+    }
+
+    .action-btn.dark {
+      background: var(--navy);
+      color: #FFFFFF;
+      border-color: var(--navy);
+    }
+
+    .action-btn.dark:hover {
+      background: var(--navy-2);
+    }
+
+    /* Summary completion card */
+    .summary-card {
+      background: var(--card);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+      margin-bottom: 14px;
+      animation: fadeSlideUp 0.36s var(--ease) both;
+    }
+
+    .summary-head {
+      background: linear-gradient(135deg, var(--navy) 0%, #1E293B 100%);
+      color: #FFFFFF;
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .summary-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #DCFCE7;
+      background: rgba(22, 163, 74, 0.28);
+      border: 1px solid rgba(134, 239, 172, 0.5);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .summary-title {
+      margin: 0;
+      font-size: 1.18rem;
+      line-height: 1.35;
+    }
+
+    .score-pill {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 14px;
+      padding: 10px 16px;
+      text-align: center;
+      min-width: 112px;
+    }
+
+    .score-num {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #FDBA74;
+      line-height: 1.2;
+    }
+
+    .score-label {
+      font-size: 0.76rem;
+      color: #CBD5E1;
+      margin-top: 2px;
+    }
+
+    .summary-body {
+      padding: 16px 18px 18px;
+    }
+
+    .summary-msg {
+      margin: 0 0 14px;
+      font-size: 0.95rem;
+      color: var(--soft);
+    }
+
+    .review-list {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .review-item {
+      background: #F8FAFC;
+      border: 1px solid var(--rule);
+      border-left: 4px solid var(--ok);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+    }
+
+    .review-item.missed {
+      border-left-color: var(--accent);
+    }
+
+    .review-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+
+    .review-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+
+    .review-item.missed .review-tag {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+
+    .review-ans {
+      color: var(--soft);
+      word-break: break-word;
+    }
+
+    .empty {
+      color: var(--mute);
+      padding: 16px;
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1px solid var(--rule);
+    }
+
+    /* Mobile polish at 390px and below */
+    @media (max-width: 480px) {
+      body {
+        padding: 10px;
+      }
+
+      .hero-media {
+        height: 156px;
+      }
+
+      .hero-body {
+        padding: 14px;
+        margin-top: -46px;
+      }
+
+      .hero h1 {
+        font-size: 1.28rem;
+      }
+
+      .card {
+        padding: 14px;
+      }
+
+      .nav .action-btn {
+        flex: 1 1 100%;
+      }
+
+      .score-pill {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="warn"><strong>訓練用途：本工具依據消防署 NFA TECC 公版架構與 2025 指引重點整理，僅供救護教學練習，實際臨床處置請依地方救護作業程序（protocol）與醫療指揮。</strong></div>
+
+    <header class="hero">
+      <div class="hero-media">
+        <img src="hero.png" alt="高危創傷情境模擬插圖" />
+      </div>
+      <div class="hero-body">
+        <div class="hero-top">
+          <span class="tag">PANE 2 · modules/scenarios/</span>
+          <span id="hero-stat" class="hero-stat"><span class="hero-stat-dot"></span>已完成 0 / 0 情境</span>
+        </div>
+        <h1>高危創傷情境模擬站</h1>
+        <p class="hero-sub">依據 NFA TECC 公版與 2025 指引重點設計，逐步演練熱區與暖區關鍵決策。</p>
+      </div>
+    </header>
+
+    <div id="sample" class="sample" hidden>
+      <strong>目前是範例內容。</strong>這個框架只放了 <code>inbox/tecc-cases-seed.md</code> 的情境 1。請叫 Pane 2 照 <code>data.js</code> 裡的格式，把其餘情境全部轉進 <code>data.js</code>，完成後把 <code>sample</code> 改成 <code>false</code>。
+    </div>
+
+    <div class="sec-label">選擇演練情境</div>
+    <div id="picker" class="picker" role="tablist" aria-label="高危創傷情境列表"></div>
+    <div id="app"></div>
+  </div>
+
+  <!-- 內容都在 data.js（由 inbox/ 產生）；這個檔案只負責畫面。 -->
+  <script src="data.js"></script>
+  <script>
+    (function () {
+      var data = window.TECC_SCENARIOS || { scenarios: [] };
+      var list = data.scenarios || [];
+      if (data.sample) document.getElementById('sample').hidden = false;
+
+      var picker = document.getElementById('picker');
+      var app = document.getElementById('app');
+      var heroStat = document.getElementById('hero-stat');
+
+      var cur = 0;
+      var step = 0;
+      var mode = 'play'; // 'play' | 'summary'
+      var completed = {}; // { [scenarioIndex]: true }
+      var firstTry = {};  // { [scenarioIndex]: { [stepIndex]: boolean } }
+
+      function esc(s) {
+        return String(s).replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
+
+      function md(s) {
+        return esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      }
+
+      function countCompleted() {
+        var n = 0;
+        for (var i = 0; i < list.length; i++) {
+          if (completed[i]) n++;
+        }
+        return n;
+      }
+
+      function updateHeroStat() {
+        var doneCount = countCompleted();
+        var total = list.length;
+        heroStat.className = 'hero-stat' + (total > 0 && doneCount === total ? ' all-done' : '');
+        heroStat.innerHTML = '<span class="hero-stat-dot"></span>已完成 ' + doneCount + ' / ' + total + ' 情境';
+      }
+
+      function renderPicker() {
+        picker.innerHTML = '';
+        list.forEach(function (sc, i) {
+          var isDone = !!completed[i];
+          var isOn = i === cur;
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.setAttribute('role', 'tab');
+          b.setAttribute('aria-selected', isOn ? 'true' : 'false');
+          b.className = 'pick-btn' + (isOn ? ' on' : '') + (isDone ? ' done' : '');
+
+          var statusText = isDone ? '✓ 已完成' : (isOn ? '演練中' : '未完成');
+          b.innerHTML =
+            '<span class="pick-head">' +
+              '<span class="pick-id">' + esc(sc.id) + '</span>' +
+              '<span class="pick-check">' + statusText + '</span>' +
+            '</span>' +
+            '<span class="pick-title">' + md(sc.title) + '</span>';
+
+          b.onclick = function () {
+            cur = i;
+            step = 0;
+            mode = 'play';
+            renderPicker();
+            render();
+          };
+          picker.appendChild(b);
+        });
+        updateHeroStat();
+      }
+
+      function renderProgress(sc, pct, labelRight, isComplete) {
+        return (
+          '<div class="progress-card">' +
+            '<div class="progress-meta">' +
+              '<span>' + esc(sc.id) + ' 步驟進度</span>' +
+              '<span class="accent-txt">' + esc(labelRight) + '</span>' +
+            '</div>' +
+            '<div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '">' +
+              '<div class="progress-fill' + (isComplete ? ' complete' : '') + '" id="progress-fill" style="width:' + pct + '%"></div>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      function render() {
+        var sc = list[cur];
+        if (!sc) {
+          app.innerHTML = '<p class="empty">data.js 還沒有情境。</p>';
+          return;
+        }
+
+        if (mode === 'summary') {
+          renderSummary(sc);
+          return;
+        }
+
+        var st = sc.steps[step];
+        var totalSteps = sc.steps.length;
+        var basePct = Math.round((step / totalSteps) * 100);
+
+        var html = renderProgress(sc, basePct, '決策點 ' + (step + 1) + ' / ' + totalSteps, false);
+        html +=
+          '<div class="card card-setting">' +
+            '<div class="step-tag">場景設定</div>' +
+            '<div class="setting">' + md(sc.setting) + '</div>' +
+          '</div>';
+        html +=
+          '<div class="card card-decision">' +
+            '<div class="step-tag">' + md(st.title) + '（' + (step + 1) + ' / ' + totalSteps + '）</div>' +
+            '<div class="q">' + md(st.question) + '</div>' +
+            '<div class="opts" id="opts"></div>' +
+            '<div id="fb"></div>' +
+            '<div class="nav" id="nav"></div>' +
+          '</div>';
+        app.innerHTML = html;
+
+        var opts = document.getElementById('opts');
+        st.options.forEach(function (o, idx) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'opt-btn';
+          b.setAttribute('data-recommended', o.recommended ? '1' : '0');
+          b.innerHTML =
+            '<span class="opt-badge">' + esc(o.key || String.fromCharCode(65 + idx)) + '</span>' +
+            '<span class="opt-text">' + md(o.text) + '</span>';
+          b.onclick = function () { choose(o, b); };
+          opts.appendChild(b);
+        });
+      }
+
+      function choose(o, btn) {
+        var sc = list[cur];
+        var totalSteps = sc.steps.length;
+
+        if (!firstTry[cur]) firstTry[cur] = {};
+        if (typeof firstTry[cur][step] === 'undefined') {
+          firstTry[cur][step] = !!o.recommended;
+        }
+
+        var buttons = document.querySelectorAll('#opts button');
+        Array.prototype.forEach.call(buttons, function (b) {
+          b.disabled = true;
+          if (b === btn) {
+            b.className = 'opt-btn ' + (o.recommended ? 'pick-ok' : 'pick-no');
+          } else if (!o.recommended && b.getAttribute('data-recommended') === '1') {
+            b.className = 'opt-btn hint-ok';
+          } else {
+            b.className = 'opt-btn dimmed';
+          }
+        });
+
+        var donePct = Math.round(((step + 1) / totalSteps) * 100);
+        var fill = document.getElementById('progress-fill');
+        if (fill) {
+          fill.style.width = donePct + '%';
+          if (step === totalSteps - 1) fill.classList.add('complete');
+        }
+
+        var fb = document.getElementById('fb');
+        var html = '<div class="fb-wrap">';
+        html += '<div class="fb ' + (o.recommended ? 'ok' : 'no') + '"><b>' + esc(o.feedbackLabel) + '</b>' + md(o.feedback) + '</div>';
+        if (!o.recommended) {
+          var best = sc.steps[step].options.filter(function (x) { return x.recommended; })[0];
+          if (best) {
+            html += '<div class="fb ok"><b>建議處置：選項 ' + esc(best.key) + '</b>' + md(best.text) + '<br>' + md(best.feedback) + '</div>';
+          }
+        }
+        html += '</div>';
+        fb.innerHTML = html;
+
+        var nav = document.getElementById('nav');
+        nav.innerHTML = '';
+
+        var again = document.createElement('button');
+        again.type = 'button';
+        again.className = 'action-btn';
+        again.textContent = '重選這一題';
+        again.onclick = render;
+        nav.appendChild(again);
+
+        var next = document.createElement('button');
+        next.type = 'button';
+        next.className = 'action-btn primary';
+        if (step < totalSteps - 1) {
+          next.textContent = '下一個決策點 →';
+          next.onclick = function () {
+            step++;
+            render();
+          };
+        } else {
+          next.textContent = '完成情境，查看結算 →';
+          next.onclick = function () {
+            completed[cur] = true;
+            mode = 'summary';
+            renderPicker();
+            render();
+          };
+        }
+        nav.appendChild(next);
+      }
+
+      function renderSummary(sc) {
+        var totalSteps = sc.steps.length;
+        var tries = firstTry[cur] || {};
+        var correctCount = 0;
+        for (var i = 0; i < totalSteps; i++) {
+          if (tries[i]) correctCount++;
+        }
+
+        var summaryMsg = correctCount === totalSteps
+          ? '全數決策一次符合 TECC 公版原則！可繼續演練下一個高危情境。'
+          : '已完成本情境全部決策點，以下整理各決策點的 TECC 建議處置供快速複習。';
+
+        var reviewHtml = '';
+        sc.steps.forEach(function (st, idx) {
+          var okFirst = !!tries[idx];
+          var best = st.options.filter(function (x) { return x.recommended; })[0];
+          reviewHtml +=
+            '<div class="review-item' + (okFirst ? '' : ' missed') + '">' +
+              '<div class="review-head">' +
+                '<span>' + md(st.title) + '</span>' +
+                '<span class="review-tag">' + (okFirst ? '✓ 首次即選建議處置' : '已複習建議處置') + '</span>' +
+              '</div>' +
+              (best ? '<div class="review-ans"><strong>建議處置（選項 ' + esc(best.key) + '）：</strong>' + md(best.text) + '</div>' : '') +
+            '</div>';
+        });
+
+        var hasNext = list.length > 1;
+        var nextIdx = (cur + 1) % list.length;
+        var nextLabel = cur < list.length - 1 ? '進入下一個情境 →' : '回到情境 1 繼續練習 →';
+
+        var html = renderProgress(sc, 100, '已完成 ' + totalSteps + ' / ' + totalSteps + ' 決策點', true);
+        html +=
+          '<div class="summary-card">' +
+            '<div class="summary-head">' +
+              '<div>' +
+                '<div class="summary-badge">✓ 情境演練完成</div>' +
+                '<h2 class="summary-title">' + esc(sc.id) + '｜' + md(sc.title) + '</h2>' +
+              '</div>' +
+              '<div class="score-pill">' +
+                '<div class="score-num">' + correctCount + ' / ' + totalSteps + '</div>' +
+                '<div class="score-label">首次決策正確</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="summary-body">' +
+              '<p class="summary-msg">' + summaryMsg + '</p>' +
+              '<div class="review-list">' + reviewHtml + '</div>' +
+              '<div class="nav" id="summary-nav"></div>' +
+            '</div>' +
+          '</div>';
+
+        app.innerHTML = html;
+
+        var snav = document.getElementById('summary-nav');
+        var retry = document.createElement('button');
+        retry.type = 'button';
+        retry.className = 'action-btn';
+        retry.textContent = '重新練習此情境';
+        retry.onclick = function () {
+          firstTry[cur] = {};
+          step = 0;
+          mode = 'play';
+          render();
+        };
+        snav.appendChild(retry);
+
+        if (hasNext) {
+          var goNext = document.createElement('button');
+          goNext.type = 'button';
+          goNext.className = 'action-btn primary';
+          goNext.textContent = nextLabel;
+          goNext.onclick = function () {
+            cur = nextIdx;
+            step = 0;
+            mode = 'play';
+            renderPicker();
+            render();
+          };
+          snav.appendChild(goNext);
+        }
+      }
+
+      renderPicker();
+      render();
+    })();
+  </script>
+</body>
+</html>
